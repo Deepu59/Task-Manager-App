@@ -50,7 +50,7 @@ Vercel (Vite frontend). Render generates `JWT_SECRET`. Set `GOOGLE_CLIENT_ID` on
   25. The free web service sleeps after 15 idle minutes, and the free database
   expires after 30 days; use this only for a demo, not durable production data.
 2. The Blueprint sets `CORS_ALLOWED_ORIGINS` to the current Vercel origin
-  `https://task-manager-app-deepu59.vercel.app`. If Vercel assigns a different
+  `https://task-manager-app-ashy-nine.vercel.app`. If Vercel assigns a different
   production domain, update that value in `render.yaml` and sync the Blueprint.
 3. The backend uses the `prod` Spring profile and the managed PostgreSQL database.
   The H2 console is disabled in this profile.
