@@ -22,7 +22,6 @@
 
 # Local workspace artifacts
 /.github/modernize/
-/combined/frontend/combined/
 
 # Logs
 *.log

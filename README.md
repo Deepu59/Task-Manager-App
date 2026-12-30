@@ -14,9 +14,10 @@ A full-stack planner for organizing tasks by date, tracking focus time, and revi
 
 | Area | Technologies |
 | --- | --- |
-| Frontend | React 19, Vite, Tailwind CSS, React Router |
+| Frontend | React 19, TypeScript, Vite, Tailwind CSS, React Router |
 | Backend | Java 25, Spring Boot 3.5, Spring Data JPA |
-| Local database | H2 in-memory database |
+| Login | Spring Security, JWT, Google sign-in |
+| Local database | H2 file database |
 | Hosted database | PostgreSQL |
 | Deployment | Vercel frontend, Render backend and database |
 
@@ -24,10 +25,25 @@ A full-stack planner for organizing tasks by date, tracking focus time, and revi
 
 ```text
 .
-├── combined/
-│   ├── backend/       Spring Boot API
-│   └── frontend/      React application
-└── render.yaml        Render Blueprint
+├── backend/                Spring Boot API
+│   └── src/main/java/com/taskmanager/
+│       ├── config/         security and CORS
+│       ├── controller/     HTTP endpoints
+│       ├── exception/      error responses
+│       ├── model/          database entities
+│       ├── repository/     database access
+│       └── service/        Google token checks
+├── frontend/               React + TypeScript app
+│   └── src/
+│       ├── assets/         images
+│       ├── components/     shared layout
+│       ├── features/       auth, dashboard, tasks
+│       ├── hooks/          reusable hooks
+│       ├── lib/            API client
+│       ├── pages/          public pages
+│       └── types/          shared types
+├── docs/                   deployment guide
+└── render.yaml             Render Blueprint
 ```
 
 ## Run locally
@@ -37,40 +53,52 @@ Requirements: Node.js 22 or later, JDK 25, and Maven 3.9 or later.
 Start the backend in one terminal:
 
 ```powershell
-cd combined/backend
+cd backend
 mvn spring-boot:run
 ```
 
 Start the frontend in another terminal:
 
 ```powershell
-cd combined/frontend
+cd frontend
 npm install
 npm run dev
 ```
 
 Open [http://localhost:5173](http://localhost:5173). Use `localhost` rather than `127.0.0.1` so the development CORS configuration matches. The frontend API URL defaults to `http://localhost:8080`; set `VITE_API_BASE_URL` to change it.
 
-Local development uses an in-memory H2 database, so its data is cleared when the backend stops.
+Local development stores data in an H2 file (`backend/data/`).
+
+## Google sign-in setup (optional)
+
+1. In Google Cloud Console, open APIs & Services, then Credentials.
+2. Create an OAuth client ID of type "Web application".
+3. Add `http://localhost:5173` (and later your Vercel URL) to Authorized JavaScript origins.
+4. Set the client ID as `GOOGLE_CLIENT_ID` for the backend and `VITE_GOOGLE_CLIENT_ID` in `frontend/.env`.
+
+Email and password login works without this.
 
 ## API overview
 
-The REST API runs on port `8080` by default.
+| Method | Endpoint | Login needed | Purpose |
+| --- | --- | --- | --- |
+| `POST` | `/auth/register` | No | Create an account (`name`, `email`, `password`) |
+| `POST` | `/auth/login` | No | Log in (`email`, `password`) |
+| `POST` | `/auth/google` | No | Log in with a Google ID token (`credential`) |
+| `GET` | `/tasks` | Yes | List your tasks |
+| `POST` | `/tasks` | Yes | Create a task |
+| `PUT` | `/tasks/{id}` | Yes | Update your task |
+| `PATCH` | `/tasks/{id}/done` | Yes | Toggle completion |
+| `DELETE` | `/tasks/{id}` | Yes | Delete your task |
 
-| Method | Endpoint | Purpose |
-| --- | --- | --- |
-| `GET` | `/tasks?userId={id}` | List tasks for a workspace ID |
-| `POST` | `/tasks` | Create a task |
-| `PUT` | `/tasks/{id}` | Update a task |
-| `PATCH` | `/tasks/{id}/done` | Toggle completion |
-| `DELETE` | `/tasks/{id}` | Delete a task |
+Send the token from login as `Authorization: Bearer <token>`. It lasts 7 days.
 
 ## Hosting
 
 Deployment files are included for Vercel and Render. The Render Blueprint uses free web-service and PostgreSQL plans. Free Render web services sleep after 15 minutes without traffic, and free PostgreSQL expires after 30 days (with a limited recovery window); this setup is for a demo, not durable production data. Vercel Hobby is free for personal, non-commercial projects. Configure `VITE_API_BASE_URL` in Vercel with the Render API URL and `CORS_ALLOWED_ORIGINS` in Render with the exact Vercel site origin.
 
-See the [deployment and development guide](combined/README.md) for setup details and environment variables.
+See the [deployment and development guide](docs/deployment.md) for setup details and environment variables.
 
 ## Security status
 
-The API does not currently authenticate users or authorize task access. Its `userId` value is a browser-local workspace identifier, not a security boundary. Do not expose the hosted API for private or sensitive data until authentication and per-user authorization are implemented.
+Passwords are hashed with BCrypt and each user can only reach their own tasks. Not yet included: email verification, password reset, and limits on repeated login attempts.

@@ -1,0 +1,39 @@
+@import "tailwindcss";
+@import "@fontsource-variable/bricolage-grotesque";
+@import "@fontsource-variable/figtree";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Theme: fountain-pen ink, cool paper, highlighter. The "sky" scale is the brand colour. */
+@theme {
+  --font-sans: "Figtree Variable", system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", system-ui, sans-serif;
+  --color-sky-50: #f7f8fd;
+  --color-sky-100: #eceefb;
+  --color-sky-200: #d8dcf5;
+  --color-sky-300: #b4bcec;
+  --color-sky-400: #8390dc;
+  --color-sky-500: #5565c8;
+  --color-sky-600: #2f3f9e;
+  --color-sky-700: #253282;
+  --color-sky-800: #1d2867;
+  --color-sky-900: #151d4b;
+  --color-marker: #ffd84d;
+}
+
+h1, h2, h3 { font-family: var(--font-display); }
+
+/* Exercise-book ruling for page headers. */
+.ruled {
+  background-color: var(--color-sky-50);
+  background-image: repeating-linear-gradient(transparent 0 31px, var(--color-sky-200) 31px 32px);
+}
+
+/* A highlighter stroke behind a whole line of text. */
+.highlight {
+  background: linear-gradient(transparent 58%, var(--color-marker) 58% 92%, transparent 92%);
+  box-decoration-break: clone;
+}
+
+:focus-visible { outline: 3px solid var(--color-sky-500); outline-offset: 2px; }
+
+body { background-color: var(--color-sky-50); }
