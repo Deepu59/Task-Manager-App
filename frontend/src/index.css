@@ -1,12 +1,11 @@
 @import "tailwindcss";
-@import "@fontsource-variable/bricolage-grotesque";
-@import "@fontsource-variable/figtree";
+@import "@fontsource-variable/atkinson-hyperlegible-next";
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* Theme: fountain-pen ink, cool paper, highlighter. The "sky" scale is the brand colour. */
 @theme {
-  --font-sans: "Figtree Variable", system-ui, sans-serif;
-  --font-display: "Bricolage Grotesque Variable", system-ui, sans-serif;
+  --font-sans: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
+  --font-display: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
   --color-sky-50: #f7f8fd;
   --color-sky-100: #eceefb;
   --color-sky-200: #d8dcf5;
@@ -21,6 +20,7 @@
 }
 
 h1, h2, h3 { font-family: var(--font-display); }
+body { font-family: var(--font-sans); }
 
 /* Exercise-book ruling for page headers. */
 .ruled {
